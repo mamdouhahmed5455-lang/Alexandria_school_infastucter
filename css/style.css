@@ -1,0 +1,124 @@
+/* ============================================================
+   style.css — Design System & Global Tokens
+   Alexandria GIS Dashboard
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ── Tokens ─────────────────────────────────────────────── */
+:root {
+  /* Colors */
+  --clr-bg:         #0d1117;
+  --clr-surface:    #161b22;
+  --clr-surface-2:  #1c2433;
+  --clr-border:     rgba(255,255,255,0.08);
+  --clr-border-hl:  rgba(255,255,255,0.16);
+
+  --clr-text:       #e6edf3;
+  --clr-muted:      #7d8590;
+  --clr-subtle:     #4d5566;
+
+  --clr-cyan:       #22d3ee;
+  --clr-green:      #22c55e;
+  --clr-red:        #ef4444;
+  --clr-amber:      #f59e0b;
+  --clr-violet:     #8b5cf6;
+  --clr-blue:       #3b82f6;
+
+  /* Glass */
+  --glass-bg:       rgba(22, 27, 34, 0.82);
+  --glass-blur:     blur(14px);
+  --glass-border:   1px solid rgba(255,255,255,0.09);
+
+  /* Spacing */
+  --sp-xs: 4px; --sp-s: 8px; --sp-m: 14px;
+  --sp-l: 20px; --sp-xl: 28px;
+
+  /* Radius */
+  --rad-s: 6px; --rad-m: 10px; --rad-l: 14px;
+
+  /* Typography */
+  --font-body:  'Inter', system-ui, sans-serif;
+  --font-ar:    'Tajawal', sans-serif;
+  --font-mono:  'JetBrains Mono', monospace;
+
+  /* Shadows */
+  --shadow-m: 0 4px 20px rgba(0,0,0,0.4);
+  --shadow-l: 0 8px 32px rgba(0,0,0,0.6);
+}
+
+/* ── Reset ──────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  font-family: var(--font-body);
+  font-size: 13px;
+  background: var(--clr-bg);
+  color: var(--clr-text);
+  overflow: hidden;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--clr-surface-2); border-radius: 4px; }
+
+/* ── Utilities ──────────────────────────────────────────── */
+.flex        { display: flex; }
+.flex-col    { flex-direction: column; }
+.items-center{ align-items: center; }
+.gap-s       { gap: var(--sp-s); }
+.gap-m       { gap: var(--sp-m); }
+.w-full      { width: 100%; }
+.text-muted  { color: var(--clr-muted); }
+.text-mono   { font-family: var(--font-mono); }
+.text-ar     { font-family: var(--font-ar); direction: rtl; }
+.truncate    { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── Badge ──────────────────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: 20px;
+  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.3px;
+}
+.badge-cyan   { background: rgba(34,211,238,0.12); color: var(--clr-cyan);   border: 1px solid rgba(34,211,238,0.2); }
+.badge-green  { background: rgba(34,197,94,0.12);  color: var(--clr-green);  border: 1px solid rgba(34,197,94,0.2); }
+.badge-red    { background: rgba(239,68,68,0.12);  color: var(--clr-red);    border: 1px solid rgba(239,68,68,0.2); }
+.badge-violet { background: rgba(139,92,246,0.12); color: var(--clr-violet); border: 1px solid rgba(139,92,246,0.2); }
+.badge-amber  { background: rgba(245,158,11,0.12); color: var(--clr-amber);  border: 1px solid rgba(245,158,11,0.2); }
+
+/* ── Divider ────────────────────────────────────────────── */
+.divider {
+  height: 1px; background: var(--clr-border);
+  margin: var(--sp-m) 0;
+}
+
+/* ── Toggle switch ──────────────────────────────────────── */
+.toggle { position: relative; display: inline-block; width: 36px; height: 20px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0;
+  background: var(--clr-surface-2);
+  border: 1px solid var(--clr-border-hl);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.25s;
+}
+.toggle-slider::after {
+  content: ''; position: absolute;
+  width: 14px; height: 14px; top: 2px; left: 2px;
+  background: var(--clr-muted); border-radius: 50%;
+  transition: transform 0.25s, background 0.25s;
+}
+.toggle input:checked + .toggle-slider { background: rgba(34,211,238,0.2); border-color: var(--clr-cyan); }
+.toggle input:checked + .toggle-slider::after { transform: translateX(16px); background: var(--clr-cyan); }
+
+/* ── Section label ──────────────────────────────────────── */
+.section-label {
+  font-size: 0.65rem; font-weight: 600; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--clr-muted);
+  margin-bottom: var(--sp-s);
+}

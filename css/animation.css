@@ -1,0 +1,76 @@
+/* ============================================================
+   animation.css — Intro Overlay & Micro-animations
+   ============================================================ */
+
+/* ── Intro Overlay ───────────────────────────────────────── */
+#intro {
+  position: fixed; inset: 0; z-index: 9999;
+  background: #060a12;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#intro.fade-out { opacity: 0; visibility: hidden; }
+
+#intro-canvas { border-radius: 50%; box-shadow: 0 0 60px rgba(34,211,238,0.2); }
+
+.intro-label {
+  margin-top: 28px; font-size: 0.8rem; color: rgba(34,211,238,0.8);
+  letter-spacing: 3px; text-transform: uppercase;
+  font-weight: 500; animation: labelFade 0.5s ease forwards;
+}
+.intro-progress {
+  margin-top: 14px; width: 160px; height: 2px;
+  background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden;
+}
+.intro-bar {
+  height: 100%; background: linear-gradient(90deg, var(--clr-cyan), var(--clr-blue));
+  border-radius: 2px; width: 0%;
+  transition: width 0.4s ease;
+}
+
+@keyframes labelFade {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Pulse for hospital markers ──────────────────────────── */
+@keyframes markerPulse {
+  0%   { transform: scale(1); opacity: 0.6; }
+  50%  { transform: scale(1.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 0; }
+}
+.pulse-ring {
+  animation: markerPulse 2.2s ease-out infinite;
+}
+
+/* ── Stat counter animation ───────────────────────────────── */
+@keyframes countPop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.count-pop { animation: countPop 0.35s ease; }
+
+/* ── Hover lift ──────────────────────────────────────────── */
+.hover-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.hover-lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-l); }
+
+/* ── Fade-in ─────────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp 0.4s ease forwards; }
+
+/* ── Skeleton loading ────────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -200px 0; }
+  100% { background-position: calc(200px + 100%) 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--clr-surface-2) 25%, var(--clr-surface) 50%, var(--clr-surface-2) 75%);
+  background-size: 200px 100%;
+  animation: shimmer 1.4s infinite linear;
+  border-radius: var(--rad-s);
+}
