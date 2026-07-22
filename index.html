@@ -1,220 +1,144 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alexandria GIS Dashboard — Small Geospatial Database</title>
-  <meta name="description" content="Professional GIS Dashboard — Alexandria Spatial Analysis, Geomatics & Surveying Assignment">
-
+  <title>Alexandria Schools GIS Dashboard</title>
+  
   <!-- Leaflet -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
-
-  <!-- Project CSS (order matters) -->
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom CSS -->
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/dashboard.css">
-  <link rel="stylesheet" href="css/animation.css">
+  <link rel="stylesheet" href="css/sidebar.css">
+  <link rel="stylesheet" href="css/popup.css">
+  <link rel="stylesheet" href="css/legend.css">
+  <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
+<body class="dark-theme">
 
-<!-- ══════════════════════════════════════════════════════════
-     INTRO OVERLAY
-══════════════════════════════════════════════════════════ -->
-<div id="intro" role="dialog" aria-label="Loading GIS Dashboard">
-  <canvas id="intro-canvas" width="260" height="260"></canvas>
-  <div class="intro-label" id="intro-label">Initializing...</div>
-  <div class="intro-progress"><div class="intro-bar" id="intro-bar"></div></div>
-</div>
-
-<!-- ══════════════════════════════════════════════════════════
-     APP SHELL
-══════════════════════════════════════════════════════════ -->
-<div id="app">
-
-  <!-- ── TOP BAR ─────────────────────────────────────────── -->
-  <header id="topbar">
-    <div class="topbar-brand">
-      <div class="topbar-brand-icon">🗺</div>
+  <!-- Navbar / Topbar -->
+  <header class="topbar d-flex justify-content-between align-items-center px-3">
+    <div class="d-flex align-items-center gap-3">
+      <div class="brand-icon"><i class="fa-solid fa-map-location-dot"></i></div>
       <div>
-        <div>Alexandria GIS</div>
-        <div class="topbar-brand-sub">Small Geospatial Database · Spatial Analysis</div>
+        <h5 class="m-0 fw-bold">Alexandria_school_infastucter</h5>
+        <small class="text-muted">Geomatics & Surveying Dashboard</small>
       </div>
     </div>
-
-    <nav class="topbar-nav">
-      <button class="topbar-nav-btn active" data-section="hospitals" id="nav-hospitals">🏥 Hospitals</button>
-      <button class="topbar-nav-btn" data-section="roads"     id="nav-roads">🛣 Roads</button>
-      <button class="topbar-nav-btn" data-section="districts" id="nav-districts">🏘 Districts</button>
-      <button class="topbar-nav-btn" data-section="buffers"   id="nav-buffers">⭕ Buffers</button>
-    </nav>
-
-    <div class="topbar-right">
-      <span id="topbar-coords">📍 Move cursor over map…</span>
-      <span id="topbar-clock">00:00:00</span>
+    <div class="topbar-right d-flex gap-3 align-items-center">
+      <div class="search-box">
+        <input type="text" id="global-search" class="form-control form-control-sm" placeholder="Search schools (Name, District, ID)...">
+      </div>
+      <span id="coords-display" class="badge bg-dark border border-secondary text-light"><i class="fa-solid fa-location-crosshairs"></i> Hover map</span>
     </div>
   </header>
 
-  <!-- ── LEFT SIDEBAR ────────────────────────────────────── -->
-  <aside id="sidebar">
+  <div class="d-flex main-wrapper">
+    <!-- Collapsible Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <!-- Symbology Switcher -->
+      <div class="sidebar-section">
+        <h6 class="section-title"><i class="fa-solid fa-palette"></i> Symbology Switcher</h6>
+        <div class="btn-group w-100 mb-2" role="group" id="symbology-switcher">
+          <input type="radio" class="btn-check" name="renderer" id="ren-single" autocomplete="off" value="single" checked>
+          <label class="btn btn-outline-primary btn-sm" for="ren-single">Single</label>
 
+          <input type="radio" class="btn-check" name="renderer" id="ren-cat" autocomplete="off" value="categorized">
+          <label class="btn btn-outline-primary btn-sm" for="ren-cat">Categorized</label>
 
-    <!-- Statistics -->
-    <div class="s-block">
-      <div class="s-block-header" data-target="block-stats">
-        <div class="s-block-title"><span class="icon">📊</span> Statistics</div>
-        <span style="color:var(--clr-muted);font-size:10px;">▾</span>
-      </div>
-      <div class="s-block-body" id="block-stats">
-        <div class="stats-grid">
-          <div class="stat-card hospitals hover-lift">
-            <div class="stat-num" id="stat-hospitals">0</div>
-            <div class="stat-label">Hospitals</div>
-            <div class="stat-type">Point Features</div>
-          </div>
-          <div class="stat-card roads hover-lift">
-            <div class="stat-num" id="stat-roads">0</div>
-            <div class="stat-label">Roads</div>
-            <div class="stat-type">Line Features</div>
-          </div>
-          <div class="stat-card districts hover-lift">
-            <div class="stat-num" id="stat-districts">0</div>
-            <div class="stat-label">Districts</div>
-            <div class="stat-type">Polygon Features</div>
-          </div>
-          <div class="stat-card buffers hover-lift">
-            <div class="stat-num" id="stat-buffers">0</div>
-            <div class="stat-label">Buffers</div>
-            <div class="stat-type">Buffer Zones</div>
-          </div>
+          <input type="radio" class="btn-check" name="renderer" id="ren-grad" autocomplete="off" value="graduated">
+          <label class="btn btn-outline-primary btn-sm" for="ren-grad">Graduated</label>
+
+          <input type="radio" class="btn-check" name="renderer" id="ren-rule" autocomplete="off" value="rule">
+          <label class="btn btn-outline-primary btn-sm" for="ren-rule">Rule-Based</label>
         </div>
       </div>
-    </div>
 
-    <!-- Layer Control -->
-    <div class="s-block">
-      <div class="s-block-header" data-target="block-layers">
-        <div class="s-block-title"><span class="icon">🗂</span> Layer Control</div>
-        <span style="color:var(--clr-muted);font-size:10px;">▾</span>
+      <!-- Map Layers & Settings -->
+      <div class="accordion" id="sidebarAccordion">
+        
+        <!-- Legend -->
+        <div class="accordion-item">
+          <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseLegend"><i class="fa-solid fa-list-ul me-2"></i> Legend</button></h2>
+          <div id="collapseLegend" class="accordion-collapse collapse show"><div class="accordion-body" id="dynamic-legend"></div></div>
+        </div>
+
+        <!-- Labeling -->
+        <div class="accordion-item">
+          <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseLabels"><i class="fa-solid fa-tags me-2"></i> Labeling</button></h2>
+          <div id="collapseLabels" class="accordion-collapse collapse"><div class="accordion-body">
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" id="label-single" checked>
+              <label class="form-check-label" for="label-single">Show Single Labels (Name)</label>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="label-rule">
+              <label class="form-check-label" for="label-rule">Show Rule-based Labels (Maintenance)</label>
+            </div>
+          </div></div>
+        </div>
+
+        <!-- Filters -->
+        <div class="accordion-item">
+          <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFilters"><i class="fa-solid fa-filter me-2"></i> Filters</button></h2>
+          <div id="collapseFilters" class="accordion-collapse collapse"><div class="accordion-body" id="filter-container">
+            <!-- Populated by JS -->
+          </div></div>
+        </div>
+
       </div>
-      <div class="s-block-body" id="block-layers">
-        <div class="section-label">Basemaps</div>
-        <div class="layer-row">
-          <label class="toggle"><input type="radio" name="basemap" id="bm-osm" checked><span class="toggle-slider"></span></label>
-          <div class="layer-swatch" style="background:#1c2433;border:1px solid #444;"></div>
-          <span class="layer-row-name">OpenStreetMap</span>
-        </div>
-        <div class="layer-row">
-          <label class="toggle"><input type="radio" name="basemap" id="bm-sat"><span class="toggle-slider"></span></label>
-          <div class="layer-swatch" style="background:#3a5a2a;"></div>
-          <span class="layer-row-name">Satellite (ESRI)</span>
-        </div>
+    </aside>
 
-        <div class="divider"></div>
-        <div class="section-label">Feature Layers</div>
-
-        <div class="layer-row">
-          <label class="toggle"><input type="checkbox" id="lyr-hospitals" checked><span class="toggle-slider"></span></label>
-          <div class="layer-swatch circle" style="background:#ff8c00; border:1px solid #000;"></div>
-          <span class="layer-row-name">Hospitals</span>
-          <span class="layer-row-count">3</span>
-        </div>
-        <div class="layer-row">
-          <label class="toggle"><input type="checkbox" id="lyr-roads" checked><span class="toggle-slider"></span></label>
-          <div class="layer-swatch" style="background:#e63946;border-radius:1px;height:3px;"></div>
-          <span class="layer-row-name">Roads</span>
-          <span class="layer-row-count">2</span>
-        </div>
-        <div class="layer-row">
-          <label class="toggle"><input type="checkbox" id="lyr-districts" checked><span class="toggle-slider"></span></label>
-          <div class="layer-swatch" style="background:#9e6441;border:1.5px solid #6e452a;"></div>
-          <span class="layer-row-name">Districts</span>
-          <span class="layer-row-count">2</span>
-        </div>
-        <div class="layer-row">
-          <label class="toggle"><input type="checkbox" id="lyr-buf4326" checked><span class="toggle-slider"></span></label>
-          <div class="layer-swatch" style="background:rgba(239,68,68,0.2);border:2px dashed var(--clr-red);"></div>
-          <span class="layer-row-name">Buffer EPSG:4326</span>
-          <span class="badge badge-red" style="font-size:0.55rem;padding:1px 4px;">Wrong</span>
-        </div>
-        <div class="layer-row">
-          <label class="toggle"><input type="checkbox" id="lyr-buf32635" checked><span class="toggle-slider"></span></label>
-          <div class="layer-swatch circle" style="background:rgba(34,197,94,0.2);border:2px solid var(--clr-green);"></div>
-          <span class="layer-row-name">Buffer EPSG:32635</span>
-          <span class="badge badge-green" style="font-size:0.55rem;padding:1px 4px;">Correct</span>
-        </div>
-        <div style="margin-top:var(--sp-m);">
-          <button id="btn-swipe" class="tool-btn w-full" style="width:100%;height:34px;border-radius:var(--rad-s);background:rgba(34,211,238,0.08);border:1px solid rgba(34,211,238,0.2);color:var(--clr-cyan);font-size:0.75rem;font-weight:600;cursor:pointer;gap:6px;display:flex;align-items:center;justify-content:center;">
-            ⟺ Toggle Swipe Comparison
-          </button>
+    <!-- Map Area -->
+    <main class="map-container flex-grow-1 position-relative">
+      <div id="map" class="w-100 h-100"></div>
+      
+      <!-- Floating Map Tools -->
+      <div class="map-tools">
+        <button id="tool-home" class="btn btn-dark btn-sm" title="Home"><i class="fa-solid fa-house"></i></button>
+        <button id="tool-locate" class="btn btn-dark btn-sm" title="Locate"><i class="fa-solid fa-location-arrow"></i></button>
+        <button id="tool-measure" class="btn btn-dark btn-sm" title="Measure"><i class="fa-solid fa-ruler"></i></button>
+        <button id="tool-fullscreen" class="btn btn-dark btn-sm" title="Fullscreen"><i class="fa-solid fa-expand"></i></button>
+        <div class="dropdown d-inline-block">
+          <button class="btn btn-dark btn-sm dropdown-toggle" data-bs-toggle="dropdown" title="Export"><i class="fa-solid fa-download"></i></button>
+          <ul class="dropdown-menu dropdown-menu-dark">
+            <li><a class="dropdown-item" href="#" id="export-png">Export PNG</a></li>
+            <li><a class="dropdown-item" href="#" id="export-pdf">Export PDF</a></li>
+            <li><a class="dropdown-item" href="#" id="export-csv">Export CSV</a></li>
+            <li><a class="dropdown-item" href="#" id="export-geojson">Export GeoJSON</a></li>
+          </ul>
         </div>
       </div>
-    </div>
+    </main>
+  </div>
 
-    <!-- Legend -->
-    <div class="s-block">
-      <div class="s-block-header" data-target="block-legend">
-        <div class="s-block-title"><span class="icon">🔑</span> Legend</div>
-        <span style="color:var(--clr-muted);font-size:10px;">▾</span>
-      </div>
-      <div class="s-block-body" id="block-legend">
-        <div class="legend-item"><div class="legend-swatch circle" style="background:#ff8c00;border:1px solid #000;"></div>Hospital Point</div>
-        <div class="legend-item"><div class="legend-swatch" style="background:#e63946;height:3px;"></div>Main Road</div>
-        <div class="legend-item"><div class="legend-swatch" style="background:#9e6441;border:1.5px solid #6e452a;"></div>District Boundary</div>
-        <div class="legend-item"><div class="legend-swatch dashed" style="background:rgba(239,68,68,0.15);border:2px dashed var(--clr-red);"></div>Buffer 4326 (Degrees — Wrong ❌)</div>
-        <div class="legend-item"><div class="legend-swatch" style="background:rgba(34,197,94,0.2);border:2px solid var(--clr-green);"></div>Buffer 32635 (Meters — Correct ✅)</div>
-      </div>
-    </div>
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/geostats/1.7.0/geostats.min.js"></script>
 
-  </aside>
-
-  <!-- ── MAP CONTAINER ───────────────────────────────────── -->
-  <main id="map-container">
-    <div id="map"></div>
-
-    <!-- Toolbar -->
-    <div id="toolbar">
-      <button class="tool-btn" id="tool-home"       title="Zoom to Study Area">🏠</button>
-      <div class="tool-sep"></div>
-      <button class="tool-btn" id="tool-zoomin"     title="Zoom In">＋</button>
-      <button class="tool-btn" id="tool-zoomout"    title="Zoom Out">－</button>
-      <div class="tool-sep"></div>
-      <button class="tool-btn" id="tool-measure"    title="Measure Distance">📏</button>
-      <button class="tool-btn" id="tool-fullscreen" title="Fullscreen">⛶</button>
-      <button class="tool-btn" id="tool-print"      title="Print Map">🖨</button>
-    </div>
-
-    <!-- Swipe labels (visible in buffer section) -->
-    <div class="slider-label" id="lbl-left"  style="display:none;">◀ EPSG:4326 Wrong</div>
-    <div class="slider-label" id="lbl-right" style="display:none;">EPSG:32635 Correct ▶</div>
-
-    <!-- Scale bar -->
-    <div id="scale-bar">Scale: <span id="scale-val">—</span></div>
-  </main>
-
-  <!-- ── FOOTER ───────────────────────────────────────────── -->
-  <footer id="footer">
-    <span>Alexandria GIS Database · Geomatics &amp; Surveying · July 2026</span>
-    <span>CRS: EPSG:32635 (UTM Zone 35N) · Web Display: EPSG:4326</span>
-  </footer>
-
-</div><!-- #app -->
-
-<!-- ══════════════════════════════════════════════════════════
-     SCRIPTS (order: libs → data → modules → main)
-══════════════════════════════════════════════════════════ -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="https://cdn.jsdelivr.net/gh/digidem/leaflet-side-by-side/leaflet-side-by-side.min.js"></script>
-
-<!-- Inline data (no fetch needed — works with file://) -->
-<script src="js/data_inline.js"></script>
-
-<!-- Modules -->
-<script src="js/animation.js"></script>
-<script src="js/hospitals.js"></script>
-<script src="js/roads.js"></script>
-<script src="js/districts.js"></script>
-<script src="js/buffer.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/main.js"></script>
-
+  <!-- Project Modules -->
+  <script src="js/data_inline.js"></script>
+  <script src="js/utilities.js"></script>
+  <script src="js/symbology.js"></script>
+  <script src="js/legend.js"></script>
+  <script src="js/labeling.js"></script>
+  <script src="js/popup.js"></script>
+  <script src="js/filters.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/statistics.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/layers.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

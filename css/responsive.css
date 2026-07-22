@@ -1,0 +1,16 @@
+/* Responsive Design Rules */
+@media (max-width: 768px) {
+  .sidebar {
+    position: absolute;
+    transform: translateX(-100%);
+    height: calc(100vh - 60px);
+  }
+  
+  .sidebar.show {
+    transform: translateX(0);
+  }
+
+  .topbar-right .search-box {
+    display: none; /* Hide search on mobile header to save space */
+  }
+}
